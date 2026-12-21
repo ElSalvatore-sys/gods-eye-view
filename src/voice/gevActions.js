@@ -298,6 +298,10 @@ const BASEMAP_CONTEXT_WAIT_MS = 1500;
 const viewTargetCache = new WeakMap();
 
 /** Create application actions over the supplied scene and services. */
+// The longest a call waits for its camera flight to land. A hidden tab does not render, so a flight there never completes
+// (Jarvis, 2026-12-21: frame_and_circle waited until its 60 s limit). Past the cap the call answers, still ok, arrived:false.
+export const ARRIVAL_CAP_MS = 15000;
+
 export function createGevActionRunner({
   viewer,
   styleManager,
@@ -314,6 +318,7 @@ export function createGevActionRunner({
   readVoicePanelOperation = null,
   osmSearch = null,
   areaOptions = null,
+  arrivalCapMs = ARRIVAL_CAP_MS,
 }) {
   // Voice enable times and analyst follow-up memory belong to this runner.
   // Speech builders turn results into say/display envelopes; callers extend
@@ -1379,6 +1384,7 @@ export function createGevActionRunner({
           }
         };
       const flown = flyToRequestedLocation(viewer, args, {
+        arrivalCapMs,
         onFlightEnd: flight.settle,
         onProgress: reportProgress,
         placeSearch,
@@ -4424,6 +4430,7 @@ async function flyToRequestedLocation(
     beginDeferred = null,
     reassertDeferred = null,
     onFlightEnd = null,
+    arrivalCapMs = ARRIVAL_CAP_MS,
   } = {},
 ) {
   const requestedRangeM = Number(args.rangeM);
@@ -4463,8 +4470,15 @@ async function flyToRequestedLocation(
   const afterArrival = async (result, label) => {
     if (!arrival || result?.ok !== true) return result;
     onProgress('fly', label);
-    const status = await arrival;
+    let capTimer = null;
+    const cap = new Promise((resolve) => {
+      capTimer = setTimeout(() => resolve('late'), arrivalCapMs);
+    });
+    const status = await Promise.race([arrival, cap]);
+    clearTimeout(capTimer);
     settleArrival = null;
+    if (status === 'late')
+      return { ...result, arrived: false, stillFlying: true };
     return status === 'arrived'
       ? { ...result, arrived: true }
       : cancelled(label);

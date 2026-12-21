@@ -469,6 +469,14 @@ html:not([lang='en']):not(:lang(zh)):not(:lang(ja))
   margin-bottom: 12px;
 }
 
+.loader-credit {
+  margin: -4px 0 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+}
+
 .loader-status {
   font-family: var(--font-mono);
   font-size: 11px;

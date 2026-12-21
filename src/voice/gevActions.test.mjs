@@ -8997,3 +8997,30 @@ test('a failed military voice entry switches off only the layer it switched on',
     assert.equal(fixture.enabled.has('military'), militaryOn);
   }
 });
+
+// A hidden tab does not render, so a Cesium flight never completes (Jarvis, 2026-12-21: frame_and_circle hung until
+// its 60 s limit). The wait for arrival has a cap: past it the call answers, still ok, with arrived:false.
+test('a flight that never arrives answers after the arrival cap, still ok', async () => {
+  globalThis.window = globalThis.window || {
+    clearTimeout,
+    setTimeout,
+    requestIdleCallback: null,
+  };
+  const { viewer, styleManager } = createVoiceNavigationHarness();
+  viewer.camera.flyTo = () => {};
+  styleManager.runImmediateLocationNavigation = (navigate) =>
+    styleManager.runImmediateNavigation('location', navigate);
+  const runner = createGevActionRunner({
+    viewer,
+    styleManager,
+    dataManager: { layers: new Map(), getAll: () => [] },
+    arrivalCapMs: 30,
+  });
+  const result = await runner('fly_to_location', {
+    locationId: 'austin',
+    waitForArrival: true,
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.arrived, false);
+  assert.equal(result.stillFlying, true);
+});
