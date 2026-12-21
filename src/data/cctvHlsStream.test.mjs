@@ -298,3 +298,10 @@ test('an abandoned consumer expires while a renewed consumer keeps the session',
   assert.equal(entry.controller.signal.aborted, false);
   await manager.shutdown();
 });
+
+test('a live stream gets 20 s to its first two segments, inside the page 30 s start-up', () => {
+  // DelDOT's first upstream requests took 3.4 to 6.7 s (2026-12-21): with 12 s,
+  // 4 of 9 cold starts gave up just before the second segment arrived.
+  assert.ok(HLS_LIMITS.readyMs >= 20000);
+  assert.ok(HLS_LIMITS.readyMs < 30000);
+});
