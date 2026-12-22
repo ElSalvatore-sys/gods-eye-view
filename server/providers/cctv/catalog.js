@@ -40,6 +40,10 @@ import {
   loadA22SourcesFromOpenDataHub,
 } from './sources.js';
 
+/** Early re-fetch window after a refresh left packs empty, and its bound. */
+const CCTV_SOURCE_RETRY_MS = 60 * 1000;
+const CCTV_SOURCE_MAX_EARLY_RETRIES = 5;
+
 /** Env kill switch: unset or anything but "0" means enabled. */
 const envEnabled = (name) => String(process.env[name] || '1').trim() !== '0';
 /** Env opt-in: only "1" enables. For packs whose feed access needs an
@@ -250,7 +254,10 @@ function loadSourcesFromEnv() {
 }
 
 /** Create an independent catalog rooted in the consuming application. */
-export function createCctvCatalog({ sourceRoot = process.cwd() } = {}) {
+export function createCctvCatalog({
+  sourceRoot = process.cwd(),
+  livePacks = LIVE_PACKS,
+} = {}) {
   /** @type {Array<object>} Cached merged + normalized CCTV source list. */
   let _cctvSourceCache = [];
   /** @type {number} Epoch-ms when the source cache was last refreshed. */
@@ -267,6 +274,13 @@ export function createCctvCatalog({ sourceRoot = process.cwd() } = {}) {
    * they describe, so a request served the old list during a background
    * refresh never pairs it with the new list's trim notes. */
   const _cctvTrimmedPacks = new WeakMap();
+  /** Last non-empty result per live pack. A pack whose refresh comes back
+   * empty (every loader self-catches a network failure to []) is served from
+   * here, so one blip does not drop a region from the catalog for a full TTL. */
+  const _packLastGood = new Map();
+  /** Consecutive refreshes cut short by an empty pack; bounds the early retry
+   * so a pack that is always empty (missing key) cannot cause a refetch loop. */
+  let _earlyRetries = 0;
 
   /**
    * Assemble and cache the merged CCTV source list.
@@ -341,7 +355,7 @@ export function createCctvCatalog({ sourceRoot = process.cwd() } = {}) {
           // Invoked inside the promise so a loader that throws synchronously
           // (a file-based pack on a malformed row) is isolated like any other
           // failed pack instead of rejecting the whole refresh.
-          LIVE_PACKS.map((pack) =>
+          livePacks.map((pack) =>
             Promise.resolve().then(() =>
               pack.enabled() ? pack.load({ sourceRoot }) : [],
             ),
@@ -350,6 +364,19 @@ export function createCctvCatalog({ sourceRoot = process.cwd() } = {}) {
       : [];
     // Live packs first so file/env overrides win on duplicate IDs; each pack
     // keeps its own priority order and the catalog cap is shared fairly.
+    const emptyPacks = [];
+    const packItems = (pack, index) => {
+      const result = liveResults[index];
+      if (!result) return [];
+      const items = result.status === 'fulfilled' ? result.value : [];
+      if (items.length) {
+        _packLastGood.set(pack.name, items);
+        return items;
+      }
+      if (!pack.enabled()) return items;
+      emptyPacks.push(pack.name);
+      return _packLastGood.get(pack.name) ?? items;
+    };
     const normalizePack = (name, items, reservedCount = 0) => ({
       name,
       sources: items
@@ -363,14 +390,8 @@ export function createCctvCatalog({ sourceRoot = process.cwd() } = {}) {
       reservedCount,
     });
     const packs = [
-      ...LIVE_PACKS.map((pack, index) =>
-        normalizePack(
-          pack.name,
-          liveResults[index]?.status === 'fulfilled'
-            ? liveResults[index].value
-            : [],
-          pack.reservedCount,
-        ),
+      ...livePacks.map((pack, index) =>
+        normalizePack(pack.name, packItems(pack, index), pack.reservedCount),
       ),
       normalizePack('file', fromFile),
       normalizePack('env', fromEnv),
@@ -416,7 +437,19 @@ export function createCctvCatalog({ sourceRoot = process.cwd() } = {}) {
         `[CCTV] source refresh returned empty; serving ${_cctvSourceCache.length} stale cameras`,
       );
     }
-    _cctvSourceCacheAt = Date.now();
+    // Packs that came back empty are retried after CCTV_SOURCE_RETRY_MS, not a
+    // full TTL, so a connectivity blip at refresh time heals in about a minute.
+    if (emptyPacks.length && _earlyRetries < CCTV_SOURCE_MAX_EARLY_RETRIES) {
+      _earlyRetries++;
+      _cctvSourceCacheAt =
+        Date.now() - CCTV_SOURCE_CACHE_MS + CCTV_SOURCE_RETRY_MS;
+      console.warn(
+        `[CCTV] ${emptyPacks.length} pack(s) returned no cameras (${emptyPacks.join(', ')}); keeping their last catalog and retrying in ${CCTV_SOURCE_RETRY_MS / 1000} s`,
+      );
+    } else {
+      _earlyRetries = 0;
+      _cctvSourceCacheAt = Date.now();
+    }
     return _cctvSourceCache;
   }
 

@@ -13,7 +13,7 @@ export const HLS_LIMITS = Object.freeze({
   pollMs: 2000,
   idleMs: 15000,
   timeoutMs: 10000,
-  readyMs: 12000,
+  readyMs: 20000,
 });
 
 /** Every lease or session slot is taken, or the viewer's lease ended mid-request: the source itself has not failed. */

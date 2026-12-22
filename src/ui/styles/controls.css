@@ -274,6 +274,14 @@ html:not([lang='en']):not(:lang(zh)):not(:lang(ja))
   margin-bottom: 12px;
 }
 
+.loader-credit {
+  margin: -4px 0 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+}
+
 /* The page's static text waits for its language (startPageLocale) rather
    than showing English first; the logo and title stay. */
 html[data-locale-pending] [data-i18n] {

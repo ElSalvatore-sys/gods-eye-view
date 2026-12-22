@@ -4779,6 +4779,8 @@
       "src/app/surfaceServices.js",
       "src/app/tools.js",
       "src/awarenessEcho.js",
+      "src/jarvisBridge.js",
+      "src/voice/jarvisTools.js",
       "src/bloom.js",
       "src/browserStorage.js",
       "src/camera.js",
