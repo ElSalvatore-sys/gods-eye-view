@@ -4037,7 +4037,7 @@ async function resolveRadioLocation(
 
 /** What a layer that is on but empty here means for the spoken answer. */
 const LAYER_SHOWS_NOTHING =
-  'The layer is on but shows nothing here. Say that, and give the reason in notice.';
+  'The layer is on but shows nothing here. Say that and give the reason in notice, then stop: do not move the map, click or switch anything else unless the user asks.';
 
 /** Radio audio states in which a stream is sounding or about to. */
 const RADIO_SOUNDING_STATES = new Set(['playing', 'loading', 'buffering']);

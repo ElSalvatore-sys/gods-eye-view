@@ -2468,6 +2468,7 @@ test('turning on a layer that has nothing to show here says so', async () => {
   assert.equal(nothing.shown, 0);
   assert.equal(nothing.notice, 'No feed here yet · 50 regions available');
   assert.match(nothing.next, /shows nothing here/);
+  assert.match(nothing.next, /do not move the map/);
 
   enabled = false;
   stats = { count: 12, status: 'ok' };
