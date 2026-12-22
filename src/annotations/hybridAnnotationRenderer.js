@@ -69,12 +69,21 @@ export function createHybridAnnotationRenderer(
       // at the path midpoint.
       entry.worldProxy = liveProxy(anno, { label: null });
       world.add(entry.worldProxy);
+      const waterPath = screen.drawsWater?.() ? anno.path : undefined;
       if (anno.label) {
         const mid = anno.path[Math.floor(anno.path.length / 2)];
         entry.screenProxy = liveProxy(anno, {
           type: 'label',
           path: null,
+          waterPath,
           anchor: { lon: mid.lon, lat: mid.lat, height: mid.height },
+        });
+        screen.add(entry.screenProxy);
+      } else if (waterPath) {
+        entry.screenProxy = liveProxy(anno, {
+          type: 'stream',
+          path: null,
+          waterPath,
         });
         screen.add(entry.screenProxy);
       }
