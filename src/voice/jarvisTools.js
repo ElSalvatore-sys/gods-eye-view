@@ -6,7 +6,10 @@
  * @module voice/jarvisTools
  */
 
+import { DATA_LIBRARY_TOOL, runDataLibrary } from './jarvisLibrary.js';
+
 export const JARVIS_EXTRA_TOOLS = Object.freeze([
+  DATA_LIBRARY_TOOL,
   {
     type: 'function',
     name: 'first_person_nearest_aircraft',
@@ -226,8 +229,9 @@ async function captureView(capture) {
 export async function runJarvisExtra(
   name,
   args = {},
-  { runner, capture, wait = sleep } = {},
+  { runner, capture, library = null, wait = sleep } = {},
 ) {
+  if (name === 'data_library') return runDataLibrary(args, library);
   if (name === 'visit_stop') {
     const where =
       finite(args.latitude) && finite(args.longitude)

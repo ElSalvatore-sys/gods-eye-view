@@ -4781,6 +4781,7 @@
       "src/awarenessEcho.js",
       "src/jarvisBridge.js",
       "src/voice/jarvisTools.js",
+      "src/voice/jarvisLibrary.js",
       "src/bloom.js",
       "src/browserStorage.js",
       "src/camera.js",

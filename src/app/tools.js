@@ -276,6 +276,8 @@ export function createApplicationTools({
     connect: connectDisplay,
   });
   defer(() => geoFileImport?.destroy());
+  // Jarvis switches library sources by voice (the bridge below).
+  let jarvisLibrary = null;
   if (library !== false) {
     // DATA ▸ Library: entries register their layers only when a viewer adds
     // them, after the core catalog is sealed. The browser dialog and the
@@ -301,6 +303,7 @@ export function createApplicationTools({
         ) !== false,
     });
     defer(() => dataLibrary.destroy());
+    jarvisLibrary = dataLibrary;
     // Browse: the owner presents the dialog through the store; LayerPanelsView
     // draws the Browse button and the dialog from it.
     const libraryStore = useDataLibraryStore(applicationPinia());
@@ -489,7 +492,11 @@ export function createApplicationTools({
       stories.close();
       await new Promise((resolve) => setTimeout(resolve, 700));
     };
-    const jarvis = startJarvisBridge({ runner: voiceCommands.runner, prepare });
+    const jarvis = startJarvisBridge({
+      runner: voiceCommands.runner,
+      library: jarvisLibrary,
+      prepare,
+    });
     defer(() => jarvis.stop());
   }
   // The owner's studio, on the attribution line next to the original's credits (LICENSE keeps both copyrights).

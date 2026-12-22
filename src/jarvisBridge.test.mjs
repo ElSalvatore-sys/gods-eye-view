@@ -191,3 +191,24 @@ test('every Jarvis tool has a name, a description and an object schema', () => {
     assert.equal(t.parameters.type, 'object');
   }
 });
+
+test('a data library job reaches the library the bridge was given', async () => {
+  const jobs = [{ id: '1', tool: 'data_library', args: { action: 'hide_all' } }];
+  const posted = Promise.withResolvers();
+  const reply = (body, status = 200) => ({ ok: true, status, json: async () => body });
+  const fetchImpl = async (url, options) => {
+    if (url.endsWith('/allow')) return reply({ names: ['data_library'] });
+    if (url.endsWith('/result')) {
+      posted.resolve(JSON.parse(options.body));
+      return reply({});
+    }
+    if (jobs.length) return reply(jobs.shift());
+    await new Promise((r) => setTimeout(r, 5));
+    return reply(null, 204);
+  };
+  const { runner } = fakeRunner();
+  const bridge = startJarvisBridge({ runner, library: { reset: async () => 2 }, fetchImpl });
+  const out = await posted.promise;
+  bridge.stop();
+  assert.deepEqual(out.result.result, { ok: true, removed: 2 });
+});
