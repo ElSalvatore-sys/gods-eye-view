@@ -2,9 +2,9 @@
   "id": "nasa-snow-cover",
   "kind": "tiles",
   "family": "environment",
-  "title": "Snow cover (NASA MODIS)",
+  "title": "Snow cover (NASA VIIRS)",
   "provider": "NASA GIBS",
-  "description": "Where snow lies on the ground, from the Terra satellite. Clouds leave gaps.",
+  "description": "Where snow lay on the ground yesterday, from the NOAA-20 satellite. Clouds leave gaps.",
   "icon": "❄",
   "maintainer": "github:ElSalvatore-sys",
   "coverage": {
@@ -12,7 +12,7 @@
   },
   "source": {
     "format": "xyz",
-    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_NDSI_Snow_Cover/default/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png",
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_NDSI_Snow_Cover/default/{yesterday}/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png",
     "fetch": "browser-direct",
     "cacheSeconds": 3600,
     "minZoom": 0,
@@ -26,7 +26,7 @@
     "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies"
   },
   "attribution": {
-    "text": "NASA EOSDIS GIBS — MODIS Terra NDSI Snow Cover",
+    "text": "NASA EOSDIS GIBS — VIIRS NOAA-20 NDSI Snow Cover",
     "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/eosdis-gibs"
   },
   "status": "community",

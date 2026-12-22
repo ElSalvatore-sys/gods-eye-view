@@ -8,7 +8,7 @@ import {
   minimumTerrainLevelFor,
 } from './layers.js';
 import { LIBRARY_ENTRIES, libraryEntry } from './catalog.js';
-import { libraryTileUrl } from './manifest.js';
+import { libraryDatedTemplate, libraryTileUrl } from './manifest.js';
 import { createLibrarySource } from './source.js';
 import { layerOptions } from '../render/cesium/imagery.js';
 import { fakeGlobePort } from '../testSupport/fakeGlobePort.mjs';
@@ -243,4 +243,24 @@ test('an entry too dense to draw zoomed out is hidden below its scale', async (t
   assert.equal(layerOptions(spec), undefined);
   await layer.disable();
   assert.equal(globe.layers.length, 0);
+});
+
+test('a daily satellite template asks for the previous UTC day', () => {
+  // NASA's "today" tiles are mostly empty until the satellite has circled.
+  const template = 'https://g.example.org/{yesterday}/{z}/{y}/{x}.png';
+  assert.equal(
+    libraryDatedTemplate(template, Date.parse('2026-01-01T00:30:00Z')),
+    'https://g.example.org/2025-12-31/{z}/{y}/{x}.png',
+  );
+  const day = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  assert.equal(
+    libraryTileUrl(template, 3, 2, 1),
+    `https://g.example.org/${day}/3/1/2.png`,
+  );
+  const snow = libraryEntry('nasa-snow-cover');
+  assert.equal(
+    libraryImagerySpec(snow, snow.source.url).url,
+    libraryDatedTemplate(snow.source.url),
+  );
+  assert.ok(!libraryImagerySpec(snow, snow.source.url).url.includes('{yesterday}'));
 });

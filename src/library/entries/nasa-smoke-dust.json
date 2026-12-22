@@ -2,9 +2,9 @@
   "id": "nasa-smoke-dust",
   "kind": "tiles",
   "family": "environment",
-  "title": "Smoke, dust and haze (NASA MODIS)",
+  "title": "Smoke, dust and haze (NASA VIIRS)",
   "provider": "NASA GIBS",
-  "description": "Aerosol depth seen by the Terra satellite: wildfire smoke, desert dust and air pollution.",
+  "description": "Yesterday's aerosol depth seen by the NOAA-20 satellite: wildfire smoke, desert dust and air pollution. Clouds leave gaps.",
   "icon": "☁",
   "maintainer": "github:ElSalvatore-sys",
   "coverage": {
@@ -12,7 +12,7 @@
   },
   "source": {
     "format": "xyz",
-    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_Aerosol/default/default/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png",
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_AOD_Dark_Target_Land_Ocean/default/{yesterday}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png",
     "fetch": "browser-direct",
     "cacheSeconds": 3600,
     "minZoom": 0,
@@ -26,7 +26,7 @@
     "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies"
   },
   "attribution": {
-    "text": "NASA EOSDIS GIBS — MODIS Terra Aerosol",
+    "text": "NASA EOSDIS GIBS — VIIRS NOAA-20 Aerosol Optical Depth",
     "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/eosdis-gibs"
   },
   "status": "community",

@@ -2,9 +2,9 @@
   "id": "nasa-land-temperature",
   "kind": "tiles",
   "family": "environment",
-  "title": "Land surface temperature (NASA MODIS)",
+  "title": "Land surface temperature (NASA VIIRS)",
   "provider": "NASA GIBS",
-  "description": "Daytime ground temperature from the Terra satellite. Clouds leave gaps.",
+  "description": "Yesterday's daytime ground temperature from the NOAA-20 satellite. Clouds leave gaps.",
   "icon": "☼",
   "maintainer": "github:ElSalvatore-sys",
   "coverage": {
@@ -12,7 +12,7 @@
   },
   "source": {
     "format": "xyz",
-    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_Land_Surface_Temp_Day/default/default/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png",
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_Land_Surface_Temp_Day/default/{yesterday}/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png",
     "fetch": "browser-direct",
     "cacheSeconds": 3600,
     "minZoom": 0,
@@ -26,7 +26,7 @@
     "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies"
   },
   "attribution": {
-    "text": "NASA EOSDIS GIBS — MODIS Terra Land Surface Temp Day",
+    "text": "NASA EOSDIS GIBS — VIIRS NOAA-20 Land Surface Temperature Day",
     "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/eosdis-gibs"
   },
   "status": "community",

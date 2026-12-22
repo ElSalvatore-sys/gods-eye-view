@@ -25,7 +25,7 @@ import {
 import { loadCountryOutlines, outlineRings } from './outlines.js';
 import { NO_IMAGERY_HOST, resolveImageryHost } from '../maps/imageryHost.js';
 import { msg, t } from '../i18n/index.js';
-import { libraryLayerId } from './manifest.js';
+import { libraryLayerId, libraryDatedTemplate } from './manifest.js';
 import { coverageExtent, featureExtent } from './extent.js';
 import { RELIEF_CLASSES, metresPerPixel, terrariumToRelief } from './relief.js';
 
@@ -422,7 +422,7 @@ export function libraryImagerySpec(entry, url, fetchTile = null) {
   const tileTransform = libraryTileTransform(entry);
   return {
     kind: 'xyz',
-    url,
+    url: libraryDatedTemplate(url),
     tiling: 'webMercator',
     tileSize: entry.source.tileSize ?? 256,
     minLevel: minZoom,

@@ -55,11 +55,25 @@ export function tileBbox3857(z, x, y) {
 }
 
 /**
+ * A tiles template with `{yesterday}` filled in: the previous UTC day. Daily
+ * satellite products name "today" as their default while the satellite has
+ * only covered a strip of the globe, so the map would look empty.
+ * @param {string} template
+ * @param {number} [now] Epoch milliseconds.
+ */
+export function libraryDatedTemplate(template, now = Date.now()) {
+  return template.replaceAll(
+    '{yesterday}',
+    new Date(now - 86_400_000).toISOString().slice(0, 10),
+  );
+}
+
+/**
  * One tile's upstream URL from a tiles entry's template: `{z}/{x}/{y}` for
  * `xyz`, the tile's EPSG:3857 bounds for `bbox` (WMS GetMap, ArcGIS export).
  */
 export function libraryTileUrl(template, z, x, y) {
-  return template
+  return libraryDatedTemplate(template)
     .replaceAll(BBOX_TOKEN, tileBbox3857(z, x, y))
     .replaceAll('{z}', String(z))
     .replaceAll('{x}', String(x))
