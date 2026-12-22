@@ -2433,6 +2433,58 @@ test('turning the Radio layer on reports that nothing is playing and which call 
   assert.equal(playing.next, undefined, 'a playing station needs no next call');
 });
 
+test('turning on a layer that has nothing to show here says so', async () => {
+  const viewer = fakeVoiceViewer();
+  let enabled = false;
+  let stats = {
+    count: 0,
+    status: 'zoom-in',
+    statusMessage: 'No feed here yet · 50 regions available',
+  };
+  const dataManager = {
+    layers: new Map([['transit', {}]]),
+    isEnabled: () => enabled,
+    getLayerLifecycleState: () => ({
+      enabled,
+      lifecycleState: enabled ? 'enabled' : 'disabled',
+      uncertain: false,
+    }),
+    getAll: () => [{ id: 'transit', name: 'Transit', enabled, stats }],
+    async setEnabled(_id, value) {
+      enabled = value;
+      return true;
+    },
+  };
+  const runner = createGevActionRunner({
+    viewer,
+    styleManager: {},
+    dataManager,
+  });
+  const nothing = await runner('set_layer_visibility', {
+    layerId: 'transit',
+    enabled: true,
+  });
+  assert.equal(nothing.ok, true);
+  assert.equal(nothing.shown, 0);
+  assert.equal(nothing.notice, 'No feed here yet · 50 regions available');
+  assert.match(nothing.next, /shows nothing here/);
+
+  enabled = false;
+  stats = { count: 12, status: 'ok' };
+  const live = await runner('set_layer_visibility', {
+    layerId: 'transit',
+    enabled: true,
+  });
+  assert.equal(live.notice, undefined);
+  assert.equal(live.next, undefined);
+
+  const off = await runner('set_layer_visibility', {
+    layerId: 'transit',
+    enabled: false,
+  });
+  assert.equal(off.notice, undefined);
+});
+
 test('generic layer visibility forwards cancellation and reports semantic failure', async () => {
   const viewer = fakeVoiceViewer();
   let enabled = false;

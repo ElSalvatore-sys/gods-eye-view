@@ -1155,11 +1155,25 @@ export function createGevActionRunner({
           ? dataManager.layers.get('radio')?.module?.getUIState?.()
               ?.audioState || 'stopped'
           : null;
+      // A layer can be on and have nothing to draw here (no feed for this
+      // place, or too high up). Its row says so; the voice result must too.
+      const stats = enabled ? layer?.stats : null;
+      const nothingShown =
+        ['zoom-in', 'empty'].includes(stats?.status) &&
+        !stats.loading &&
+        !Number(stats.count);
       return {
         ok: true,
         action: 'set_layer_visibility',
         layerId,
         label: layer?.name || layerId,
+        ...(nothingShown
+          ? {
+              shown: 0,
+              notice: stats.statusMessage || stats.coverage || undefined,
+              next: LAYER_SHOWS_NOTHING,
+            }
+          : {}),
         ...lifecycleSummary,
         ...(snapshot?.feedState ? { feedState: snapshot.feedState } : {}),
         ...(snapshot?.source ? { source: snapshot.source } : {}),
@@ -4020,6 +4034,10 @@ async function resolveRadioLocation(
     country: '',
   };
 }
+
+/** What a layer that is on but empty here means for the spoken answer. */
+const LAYER_SHOWS_NOTHING =
+  'The layer is on but shows nothing here. Say that, and give the reason in notice.';
 
 /** Radio audio states in which a stream is sounding or about to. */
 const RADIO_SOUNDING_STATES = new Set(['playing', 'loading', 'buffering']);
