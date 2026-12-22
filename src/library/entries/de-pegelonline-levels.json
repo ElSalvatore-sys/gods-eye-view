@@ -35,8 +35,8 @@
     "color": "#4aa8ff",
     "label": "longname",
     "fields": [
-      "water.longname",
-      "timeseries.0.currentMeasurement.value"
+      "timeseries.0.currentMeasurement.value",
+      "timeseries.0.unit"
     ]
   },
   "licence": {
