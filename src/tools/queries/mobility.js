@@ -180,7 +180,12 @@ export const getTransitVehicles = defineTool({
     if (!feeds.length)
       return {
         summary: `No supported transit feed covers ${area.label}.`,
-        data: { ...capRows([], args.limit), feeds: [] },
+        data: {
+          ...capRows([], args.limit),
+          feeds: [],
+          // An assistant that reads this must not go looking somewhere else.
+          next: 'Say there is no live feed there, then stop: do not move the map or click anything unless the user asks.',
+        },
       };
     const center = areaCenter(area);
     const now = services.clock?.now() ?? Date.now();

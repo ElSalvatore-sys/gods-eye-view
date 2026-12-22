@@ -340,6 +340,7 @@ test('transit reports uncovered areas and unavailable feeds', async () => {
     oslo.summary,
     'No supported transit feed covers 5 km around 59.900, 10.700.',
   );
+  assert.match(oslo.data.next, /do not move the map/);
   const down = composeCatalog({
     tools: coreTools,
     services: { transit: transit({ ok: false, status: 503 }) },
