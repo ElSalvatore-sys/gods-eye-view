@@ -58,7 +58,7 @@ const views = {
   'VoiceCard.vue': { UiButton: 0, UiCloseButton: 1, UiIcon: 0, svgs: 0 },
   // Dock and minimize.
   'PanelLayoutButtons.vue': { UiButton: 2, UiIcon: 0, svgs: 2 },
-  'VoiceVisualizer.vue': { UiButton: 0, UiIcon: 0, svgs: 1 },
+  'VoiceVisualizer.vue': { UiButton: 0, UiIcon: 0, svgs: 0 },
 };
 const markup = Object.fromEntries(
   Object.keys(views).map((file) => [file, template(file)]),

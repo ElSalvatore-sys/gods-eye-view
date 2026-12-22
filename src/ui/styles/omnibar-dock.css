@@ -268,9 +268,10 @@ body:not(.mobile-shell):not(.cockpit-mode):not(.scene-playback-mode):not(
     > .gev-voice-visualizer {
     position: absolute;
     display: block;
-    inset: auto 64px 10px;
+    inset: auto 64px 1px;
     width: auto;
-    height: 28px;
+    height: 52px;
+    padding: 0;
     opacity: 1;
     transform: none;
     pointer-events: none;
@@ -282,7 +283,6 @@ body:not(.mobile-shell):not(.cockpit-mode):not(.scene-playback-mode):not(
     display: block;
     width: 100%;
     height: 100%;
-    overflow: visible;
     mask-image: linear-gradient(
       90deg,
       transparent,
@@ -290,26 +290,6 @@ body:not(.mobile-shell):not(.cockpit-mode):not(.scene-playback-mode):not(
       #000 84%,
       transparent
     );
-  }
-  .gev-voice-wave path {
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .gev-voice-wave__main {
-    stroke: #5fe6ff;
-    stroke-width: 2;
-    filter: drop-shadow(0 0 4px rgba(54, 220, 255, 0.55));
-  }
-  .gev-voice-wave__echo {
-    stroke: #36dcff;
-    stroke-width: 1.2;
-    opacity: 0.35;
-  }
-  .gev-voice-wave__soft {
-    stroke: #9ff1ff;
-    stroke-width: 1;
-    opacity: 0.6;
   }
   &:is(.assistant-voice-mode *, #gev-voice-control[data-assistant-mode='voice'])
     #gev-omnibar {

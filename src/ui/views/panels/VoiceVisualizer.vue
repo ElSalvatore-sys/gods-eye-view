@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { VOICE_VISUALIZER_BARS } from '../../../voice/control.js';
+import { createWaterfall } from '../../../voice/waterfall.js';
 import { useVoiceStore } from '../../stores/voice.js';
 
 // The dock waveform. Its bars change every animation frame while voice is
@@ -15,69 +16,77 @@ const barStyle = (index) => ({
   }),
 });
 
-// The same levels drawn as a wave: a smooth line through the bars, swinging
-// above and below the middle by each bar's height, with two fainter traces
-// at different amplitudes. Layouts that want bars hide it; the command bar
-// shows the wave instead. While it is hidden (it then has no size) no path
-// is computed, though the bars still change every frame.
+// The same levels drawn as falling water under a light (voice/waterfall.js).
+// Layouts that want bars hide the canvas; the command bar shows it instead of
+// the bars. While it is hidden (it then has no size), or voice is off, nothing
+// is drawn.
 const voiceMode = computed(() => view.value?.root?.assistantMode === 'voice');
-const waveEl = ref(null);
-const waveShown = ref(false);
+const waterEl = ref(null);
+const water = createWaterfall({ bars: VOICE_VISUALIZER_BARS });
 let sizeObserver = null;
-watch(waveEl, (element) => {
+let frame = null;
+let size = null;
+let lastTime = null;
+
+const stillMotion = () =>
+  typeof matchMedia === 'function' &&
+  matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function paint(now) {
+  const canvas = waterEl.value;
+  const ctx = canvas?.getContext('2d');
+  if (!ctx || !size) return;
+  const ratio = globalThis.devicePixelRatio || 1;
+  const width = Math.round(size.width * ratio);
+  const height = Math.round(size.height * ratio);
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  water.resize(size.width, size.height);
+  const still = stillMotion();
+  if (lastTime === null) {
+    // Start with water already in the air, not with an empty frame.
+    for (let i = 0; i < 20; i++) water.step(0.05, bars.value);
+  }
+  water.step(still || lastTime === null ? 0 : (now - lastTime) / 1000, bars.value);
+  lastTime = now;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  water.draw(ctx);
+  // Reduced motion: one still picture, redrawn only when the size changes.
+  frame = still ? null : requestAnimationFrame(paint);
+}
+
+function stop() {
+  if (frame !== null) cancelAnimationFrame(frame);
+  frame = null;
+  lastTime = null;
+}
+
+watch(waterEl, (element) => {
   sizeObserver?.disconnect();
   sizeObserver = null;
-  waveShown.value = false;
+  size = null;
+  stop();
   if (!element || typeof ResizeObserver !== 'function') return;
   sizeObserver = new ResizeObserver(([entry]) => {
-    waveShown.value = entry.contentRect.width > 0 && entry.contentRect.height > 0;
+    const { width, height } = entry.contentRect;
+    size = width > 0 && height > 0 ? { width, height } : null;
+    stop();
+    if (size) frame = requestAnimationFrame(paint);
   });
   sizeObserver.observe(element);
 });
-onBeforeUnmount(() => sizeObserver?.disconnect());
-const W = 300;
-const H = 40;
-const MID = H / 2;
-const levelPx = (index) => {
-  const raw = Number.parseFloat(bars.value?.[index]?.level);
-  return Number.isFinite(raw) ? raw : 5;
-};
-function wavePath(phase, amplitude = 1) {
-  const n = VOICE_VISUALIZER_BARS;
-  const step = W / (n + 1);
-  const points = [{ x: 0, y: MID }];
-  for (let i = 0; i < n; i++) {
-    // A 5px standby bar is a flat line; louder bars swing further.
-    const swing = Math.min(MID - 2, Math.max(0, levelPx(i) - 5) * 0.6 + 1.2);
-    const sign = (i + phase) % 2 === 0 ? -1 : 1;
-    points.push({ x: step * (i + 1), y: MID + sign * swing * amplitude });
-  }
-  points.push({ x: W, y: MID });
-  // Smooth through the points with quadratic curves via their midpoints.
-  let d = `M ${points[0].x} ${points[0].y}`;
-  for (let i = 1; i < points.length - 1; i++) {
-    const mx = (points[i].x + points[i + 1].x) / 2;
-    const my = (points[i].y + points[i + 1].y) / 2;
-    d += ` Q ${points[i].x.toFixed(1)} ${points[i].y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
-  }
-  return `${d} L ${W} ${MID}`;
-}
-const FLAT = `M 0 ${MID} L ${W} ${MID}`;
-const wave = computed(() =>
-  waveShown.value
-    ? { main: wavePath(0), echo: wavePath(1), soft: wavePath(0, 0.45) }
-    : { main: FLAT, echo: FLAT, soft: FLAT },
-);
+onBeforeUnmount(() => {
+  sizeObserver?.disconnect();
+  stop();
+});
 </script>
 
 <template>
   <div class="gev-voice-visualizer" aria-hidden="true">
         <span v-for="index in VOICE_VISUALIZER_BARS" :key="index" :style="barStyle(index - 1)"></span>
-        <svg v-if="voiceMode" ref="waveEl" class="gev-voice-wave" :viewBox="`0 0 ${W} ${H}`" preserveAspectRatio="none">
-          <path class="gev-voice-wave__soft" :d="wave.soft" />
-          <path class="gev-voice-wave__echo" :d="wave.echo" />
-          <path class="gev-voice-wave__main" :d="wave.main" />
-        </svg>
+        <canvas v-if="voiceMode" ref="waterEl" class="gev-voice-wave"></canvas>
       </div>
 </template>
 
