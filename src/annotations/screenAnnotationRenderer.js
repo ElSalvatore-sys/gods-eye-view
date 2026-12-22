@@ -12,6 +12,7 @@ import { heightsOf } from '../queries/heights.js';
 import { fromDegrees, toLonLatH } from '../geo/ellipsoid.js';
 import { viewPlanes } from '../geo/frustum.js';
 import { distance, dot } from '../geo/vector.js';
+import { createWaterCanvas, DROP_PX } from './waterfallLines.js';
 import {
   canvasOf as sceneCanvasOf,
   findCamera,
@@ -83,6 +84,7 @@ export function createScreenAnnotationRenderer(
     overlayPaintRect = getOverlayPaintRect,
     activeTrackedReadoutId = getActiveTrackedReadoutId,
     store = useScreenAnnotationsStore(applicationPinia()),
+    createWater = createWaterCanvas,
   } = {},
 ) {
   // The arrowhead markers the board's defs hold, in the order first used.
@@ -97,6 +99,12 @@ export function createScreenAnnotationRenderer(
   let cullingPlanes = null;
   // The renderer's canvas; a viewer with no renderer bound, its own.
   const canvasOf = () => sceneCanvasOf(viewer);
+  // Arrows and routes are drawn as falling water on a canvas of its own, made
+  // for the first such line. Null where it cannot be drawn: arrows then keep
+  // their plain stroke.
+  let water;
+  const waterCanvas = () =>
+    water === undefined ? (water = createWater(canvasOf())) : water;
   const records = new Map(); // anno.id -> { key, anno, group, parts }
   const leaving = new Map(); // key -> a removed mark's record while it fades out
   const byKey = new Map(); // key -> record, live or fading
@@ -244,6 +252,9 @@ export function createScreenAnnotationRenderer(
     const c = color(anno);
     const group = { opacity: '0', display: '', entered: false };
     const parts = {};
+    const stream = Boolean(
+      ((anno.type === 'arrow' && anno.to) || anno.waterPath) && waterCanvas(),
+    );
 
     if (anno.type === 'arrow' && anno.to) {
       parts.path = svgPart('path', {
@@ -251,16 +262,23 @@ export function createScreenAnnotationRenderer(
         fill: 'none',
         stroke: c,
         'stroke-width': '3',
-        'marker-end': `url(#gev-arrow-${anno.color || 'primary'})`,
-        filter: 'url(#gev-sketch)',
+        // Under water the stroke only carries the mark's size for the board.
+        ...(stream
+          ? { 'stroke-opacity': '0' }
+          : {
+              'marker-end': `url(#gev-arrow-${anno.color || 'primary'})`,
+              filter: 'url(#gev-sketch)',
+            }),
       });
-      ensureArrowMarker(arrowMarkers, anno.color || 'primary', c);
+      if (!stream) ensureArrowMarker(arrowMarkers, anno.color || 'primary', c);
       parts.label = makeCallout(
         anno.outlineUnavailable
           ? outlineUnavailableLabel(anno.label)
           : anno.label,
         c,
       );
+    } else if (anno.type === 'stream') {
+      // A route with no caption: the water is the whole mark.
     } else {
       // pin / highlight / label — pulsing target rings + a marker dot + callout
       if (anno.type !== 'label') {
@@ -307,7 +325,7 @@ export function createScreenAnnotationRenderer(
     // context). Previously a throw past the insert left an ORPHANED mark: the
     // engine's rollback only deletes its own map entry, so the next annotate
     // of the same geometry stacked a fresh mark on top of the corpse.
-    const rec = { key: ++marks, anno, group, parts, drawn: false };
+    const rec = { key: ++marks, anno, group, parts, stream, drawn: false };
     records.set(anno.id, rec);
     byKey.set(rec.key, rec);
     try {
@@ -565,6 +583,7 @@ export function createScreenAnnotationRenderer(
       // nor pushes a visible callout aside in the placement below.
       if (rec.hidden || anno.hidden) {
         group.display = 'none';
+        if (rec.stream) pour(rec, []);
         continue;
       }
       // The last frame's tracked fade holds until this frame's is measured.
@@ -590,17 +609,21 @@ export function createScreenAnnotationRenderer(
           const ctrlY = my + (dx / len) * bow;
           parts.path.set.d = `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
           group.display = '';
+          if (rec.stream) pour(rec, [bowPoints(a, { x: ctrlX, y: ctrlY }, b)]);
           // Anchor the label to the (stable) endpoint midpoint, lifted toward the bow.
           if (parts.label)
             positionCallout(
               parts.label,
               mx + (ctrlX - mx) * 0.5,
-              my + (ctrlY - my) * 0.5 - 8,
+              my + (ctrlY - my) * 0.5 - 8 - (rec.stream ? DROP_PX : 0),
               true,
             );
         } else {
           group.display = 'none';
+          if (rec.stream) pour(rec, []);
         }
+      } else if (anno.type === 'stream') {
+        group.display = '';
       } else {
         const p = project(anno.anchor.lon, anno.anchor.lat);
         if (p) {
@@ -619,7 +642,8 @@ export function createScreenAnnotationRenderer(
           if (parts.label) {
             // Keep the callout tucked near the (now smaller) reticle by scaling its offset.
             const lx = p.x + 18 * mScale;
-            const ly = p.y - 34 * mScale;
+            // Over falling water the caption sits above its light.
+            const ly = p.y - 34 * mScale - (rec.stream ? DROP_PX : 0);
             positionCallout(parts.label, lx, ly, false);
             if (parts.leader) {
               parts.leader.set.x1 = p.x.toFixed(1);
@@ -633,7 +657,9 @@ export function createScreenAnnotationRenderer(
           group.display = 'none';
         }
       }
+      if (rec.stream && anno.waterPath) pour(rec, pathSegments(anno.waterPath));
     }
+    water?.refresh();
     // Still-refused queued keys keep their place; new refusals join the back.
     // Keys no longer requesting a sample (settled, culled, removed) drop out.
     for (const key of heightQueue)
@@ -672,6 +698,29 @@ export function createScreenAnnotationRenderer(
         fadeTracked(trackedRect);
       });
     }
+  }
+
+  /** Hand a mark's line, in window points, to the water. */
+  function pour(rec, segments) {
+    water?.set(rec.key, {
+      segments,
+      color: color(rec.anno),
+      alpha: Number(rec.group.opacity || rec.anno.alpha || 1),
+    });
+  }
+
+  // A route's path as the runs of it in view; a long one is thinned, so its
+  // surface heights stay within the sample cache.
+  function pathSegments(path) {
+    const stride = Math.max(1, Math.ceil(path.length / WATER_PATH_POINTS));
+    const segments = [[]];
+    for (let i = 0; i < path.length; i += stride) {
+      const at = i + stride >= path.length ? path.at(-1) : path[i];
+      const p = project(at.lon, at.lat, false, true);
+      if (p) segments.at(-1).push(p);
+      else if (segments.at(-1).length) segments.push([]);
+    }
+    return segments.filter((segment) => segment.length > 1);
   }
 
   let trackedPending = false;
@@ -827,6 +876,7 @@ export function createScreenAnnotationRenderer(
     }
     if (leaving.has(rec.key)) timers.add(timer);
     records.delete(anno.id);
+    if (rec.stream) water?.release(rec.key);
     publish();
     // Board emptied → drop accumulated height samples (natural reset point).
     if (records.size === 0) clearHeights();
@@ -845,6 +895,8 @@ export function createScreenAnnotationRenderer(
     }
     for (const timer of timers) clearTimeout(timer);
     timers.clear();
+    water?.destroy();
+    water = null;
     if (shown()) {
       store.connect(null);
       store.publish(null);
@@ -866,7 +918,29 @@ export function createScreenAnnotationRenderer(
     },
   });
 
-  return { add, update, remove, sync, destroy };
+  return {
+    add,
+    update,
+    remove,
+    sync,
+    destroy,
+    /** Whether lines can be drawn as water here. */
+    drawsWater: () => Boolean(waterCanvas()),
+  };
+}
+
+const WATER_PATH_POINTS = 200;
+
+/** The arrow's bow, a quadratic curve, as points. */
+function bowPoints(a, c, b, count = 40) {
+  return Array.from({ length: count + 1 }, (_, i) => {
+    const t = i / count;
+    const u = 1 - t;
+    return {
+      x: u * u * a.x + 2 * u * t * c.x + t * t * b.x,
+      y: u * u * a.y + 2 * u * t * c.y + t * t * b.y,
+    };
+  });
 }
 
 // --- SVG helpers ------------------------------------------------------------

@@ -543,19 +543,17 @@ function itemsOf(anno, options) {
     Array.isArray(anno.path) &&
     anno.path.length >= 2
   ) {
-    // A real path (street-following) draped on the surface, with dashes that
-    // FLOW toward the destination.
+    // A real path (street-following) draped on the surface as a soft river
+    // bed; the falling water over it is drawn on the screen (waterfallLines).
     lines.push(
       draped(
         'route',
         anno.path.map((p) => fromDegrees(p.lon, p.lat, 0)),
-        9,
+        8,
         (alpha) => ({
-          kind: 'flow',
+          kind: 'glow',
           color: withAlpha(base, 0.95 * alpha),
-          repeat: 64,
-          duty: 0.46,
-          speed: 0.55,
+          power: 0.3,
         }),
       ),
     );

@@ -170,12 +170,12 @@ test('every kind draws as it did: draped on terrain and tiles alike, pulses', (t
   for (const record of [...draw.sets.values()])
     assert.equal(record.spec.clampTo, 'both');
 
-  const [flow] = items(route, 'lines');
-  assert.equal(flow.mode, 'draped');
-  assert.equal(flow.widthPx, 9);
+  const [bed] = items(route, 'lines');
+  assert.equal(bed.mode, 'draped');
+  assert.equal(bed.widthPx, 8);
   assert.deepEqual(
-    { ...flow.style, color: undefined },
-    { kind: 'flow', color: undefined, repeat: 64, duty: 0.46, speed: 0.55 },
+    { ...bed.style, color: undefined },
+    { kind: 'glow', color: undefined, power: 0.3 },
   );
 
   const [areaFill] = items(area, 'shapes');
