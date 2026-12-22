@@ -521,16 +521,18 @@ function setLayerVisibility(result, args = {}) {
   }
   const on = result.enabled !== false;
   const tag = on ? feedTag(result.feedState) : null;
-  const say =
-    tag === 'feed unavailable'
-      ? `${label} on, but its feed is unavailable.`
-      : sentence(`${label} ${on ? 'on' : 'off'}${tag ? `, ${tag}` : ''}`);
+  const empty = on && result.shown === 0;
+  let say = sentence(`${label} ${on ? 'on' : 'off'}${tag ? `, ${tag}` : ''}`);
+  if (tag === 'feed unavailable')
+    say = `${label} on, but its feed is unavailable.`;
+  else if (empty) say = `${label} on, but nothing shows here.`;
   return {
     say,
     display: {
       title: switchedTitle(shownLayerLabel(result), on),
       chips: on ? feedChips(result.feedState) : [],
       sources: shownSources(result.source),
+      ...(empty && result.notice ? { lines: [result.notice] } : {}),
     },
   };
 }

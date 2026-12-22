@@ -22,6 +22,26 @@ function assertSpeakable(say) {
   assert.deepEqual(findHedges(say), [], `hedged: ${say}`);
 }
 
+test('a layer that is on but empty here is not spoken as a plain "on"', () => {
+  const empty = envelope(
+    'set_layer_visibility',
+    {
+      ok: true,
+      label: 'Rail',
+      enabled: true,
+      feedState: 'nominal',
+      shown: 0,
+      notice: 'No feed here yet · 22 regions available',
+    },
+    { enabled: true },
+  );
+  assert.equal(empty.say, 'Rail on, but nothing shows here.');
+  assertSpeakable(empty.say);
+  assert.deepEqual(empty.display.lines, [
+    'No feed here yet · 22 regions available',
+  ]);
+});
+
 test('layer toggles confirm the resulting state and fold only material feed tags', () => {
   const on = envelope(
     'set_layer_visibility',
