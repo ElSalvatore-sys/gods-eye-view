@@ -1,0 +1,70 @@
+{
+  "id": "de-dwd-warnings",
+  "kind": "dataset",
+  "family": "weather",
+  "title": "German weather warnings (DWD)",
+  "provider": "DWD",
+  "description": "Active official weather warnings of the German Weather Service, drawn by district.",
+  "icon": "⚠",
+  "maintainer": "github:ElSalvatore-sys",
+  "coverage": {
+    "countries": [
+      "DE"
+    ],
+    "bbox": [
+      5.8,
+      47.2,
+      15.1,
+      55.1
+    ]
+  },
+  "source": {
+    "format": "geojson",
+    "url": "https://maps.dwd.de/geoserver/dwd/ows",
+    "query": {
+      "service": "WFS",
+      "version": "2.0.0",
+      "request": "GetFeature",
+      "typeName": "dwd:Warnungen_Landkreise",
+      "outputFormat": "application/json",
+      "srsName": "EPSG:4326"
+    },
+    "fetch": "proxied",
+    "cacheSeconds": 300,
+    "maxBytes": 16777216,
+    "maxFeatures": 2000
+  },
+  "display": {
+    "color": "#fab219",
+    "label": "HEADLINE",
+    "fields": [
+      "EVENT",
+      "SEVERITY"
+    ],
+    "colorBy": {
+      "field": "SEVERITY",
+      "colors": {
+        "Extreme": "#d03b3b",
+        "Severe": "#ec835a",
+        "Moderate": "#fab219",
+        "Minor": "#0ca30c"
+      },
+      "labels": {
+        "Extreme": "Extreme",
+        "Severe": "Severe",
+        "Moderate": "Moderate",
+        "Minor": "Minor"
+      }
+    }
+  },
+  "licence": {
+    "name": "DWD open data (GeoNutzV), source must be named",
+    "url": "https://www.dwd.de/EN/service/legal_notice/legal_notice_node.html"
+  },
+  "attribution": {
+    "text": "Deutscher Wetterdienst",
+    "url": "https://www.dwd.de/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-22"
+}

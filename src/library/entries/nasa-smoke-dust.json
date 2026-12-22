@@ -1,0 +1,34 @@
+{
+  "id": "nasa-smoke-dust",
+  "kind": "tiles",
+  "family": "environment",
+  "title": "Smoke, dust and haze (NASA MODIS)",
+  "provider": "NASA GIBS",
+  "description": "Aerosol depth seen by the Terra satellite: wildfire smoke, desert dust and air pollution.",
+  "icon": "☁",
+  "maintainer": "github:ElSalvatore-sys",
+  "coverage": {
+    "global": true
+  },
+  "source": {
+    "format": "xyz",
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_Aerosol/default/default/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png",
+    "fetch": "browser-direct",
+    "cacheSeconds": 3600,
+    "minZoom": 0,
+    "maxZoom": 6
+  },
+  "display": {
+    "opacity": 0.8
+  },
+  "licence": {
+    "name": "NASA data: U.S. public domain; no endorsement implied",
+    "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies"
+  },
+  "attribution": {
+    "text": "NASA EOSDIS GIBS — MODIS Terra Aerosol",
+    "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/eosdis-gibs"
+  },
+  "status": "community",
+  "reviewed": "2026-12-22"
+}

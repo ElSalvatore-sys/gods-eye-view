@@ -91,5 +91,13 @@
   ["kartverket-topo", "2h"],
   ["kartverket-toporaster", "2i"],
   ["mapterhorn-terrain", "2j"],
-  ["amsterdam-traffic-cameras", "2k"]
+  ["amsterdam-traffic-cameras", "2k"],
+  ["de-pegelonline-levels", "2l"],
+  ["de-dwd-warnings", "2m"],
+  ["de-bfs-radiation", "2n"],
+  ["nasa-sea-temperature", "2o"],
+  ["nasa-rain-rate", "2p"],
+  ["nasa-smoke-dust", "2q"],
+  ["nasa-snow-cover", "2r"],
+  ["nasa-land-temperature", "2s"]
 ]

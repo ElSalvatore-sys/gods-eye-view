@@ -22,6 +22,9 @@ import cctvNycDot from './entries/cctv-nyc-dot.json' with { type: 'json' };
 import ctStatewideImagery from './entries/ct-statewide-imagery.json' with { type: 'json' };
 import dakotaCountyMn from './entries/dakota-county-mn.json' with { type: 'json' };
 import dcStatewideImagery from './entries/dc-statewide-imagery.json' with { type: 'json' };
+import deBfsRadiation from './entries/de-bfs-radiation.json' with { type: 'json' };
+import deDwdWarnings from './entries/de-dwd-warnings.json' with { type: 'json' };
+import dePegelonlineLevels from './entries/de-pegelonline-levels.json' with { type: 'json' };
 import deStatewideImagery from './entries/de-statewide-imagery.json' with { type: 'json' };
 import eeMaaAmetOrtofoto from './entries/ee-maa-amet-ortofoto.json' with { type: 'json' };
 import eiaPowerPlants from './entries/eia-power-plants.json' with { type: 'json' };
@@ -72,6 +75,11 @@ import mtStatewideImagery from './entries/mt-statewide-imagery.json' with { type
 import naip from './entries/naip.json' with { type: 'json' };
 import nasaBlackMarble from './entries/nasa-black-marble.json' with { type: 'json' };
 import nasaEonetEvents from './entries/nasa-eonet-events.json' with { type: 'json' };
+import nasaLandTemperature from './entries/nasa-land-temperature.json' with { type: 'json' };
+import nasaRainRate from './entries/nasa-rain-rate.json' with { type: 'json' };
+import nasaSeaTemperature from './entries/nasa-sea-temperature.json' with { type: 'json' };
+import nasaSmokeDust from './entries/nasa-smoke-dust.json' with { type: 'json' };
+import nasaSnowCover from './entries/nasa-snow-cover.json' with { type: 'json' };
 import ncStatewideImagery from './entries/nc-statewide-imagery.json' with { type: 'json' };
 import nctcogTx from './entries/nctcog-tx.json' with { type: 'json' };
 import ndStatewideImagery from './entries/nd-statewide-imagery.json' with { type: 'json' };
@@ -204,6 +212,14 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   wiStatewideImagery,
   wriGlobalPowerPlants,
   wvStatewideImagery,
+  dePegelonlineLevels,
+  deDwdWarnings,
+  deBfsRadiation,
+  nasaSeaTemperature,
+  nasaRainRate,
+  nasaSmokeDust,
+  nasaSnowCover,
+  nasaLandTemperature,
 ]);
 
 const validated = validateLibraryCatalog(LIBRARY_MANIFESTS);

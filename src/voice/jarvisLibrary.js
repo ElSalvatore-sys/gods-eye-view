@@ -10,10 +10,11 @@ export const DATA_LIBRARY_TOOL = Object.freeze({
   name: 'data_library',
   description:
     'About a hundred MORE layers that set_layer_visibility does not have: German river levels, weather warnings ' +
-    'and radiation, northern lights, volcanoes, natural events and disaster alerts, US weather alerts, power plants, ' +
-    'shipping chokepoints and port disruptions, bridges, tide stations, toxic sites, geology, and aerial photos of ' +
-    'many regions. Use search to find one, show to switch it on (zoom=true also flies to it), hide to switch one off, ' +
-    'hide_all to switch all of them off.',
+    'and radiation; world satellite maps of sea temperature, land temperature, rain, smoke and dust, and snow; ' +
+    'volcanoes, natural events and disaster alerts, US weather alerts, power plants, shipping chokepoints and port ' +
+    'disruptions, bridges, tide stations, toxic sites, geology, and aerial photos of many regions. Use search to ' +
+    'find one, show to switch it on (zoom=true also flies to it), hide to switch one off, hide_all to switch all ' +
+    'of them off.',
   parameters: {
     type: 'object',
     additionalProperties: false,

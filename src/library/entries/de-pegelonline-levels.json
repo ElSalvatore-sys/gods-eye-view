@@ -1,0 +1,52 @@
+{
+  "id": "de-pegelonline-levels",
+  "kind": "dataset",
+  "family": "environment",
+  "title": "German river levels (Pegelonline)",
+  "provider": "WSV Pegelonline",
+  "description": "Live water level at gauges on German federal waterways: Rhine, Main, Elbe, Danube and more.",
+  "icon": "≈",
+  "maintainer": "github:ElSalvatore-sys",
+  "coverage": {
+    "countries": [
+      "DE"
+    ],
+    "bbox": [
+      5.8,
+      47.2,
+      15.1,
+      55.1
+    ]
+  },
+  "source": {
+    "format": "json",
+    "url": "https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations.json",
+    "query": {
+      "timeseries": "W",
+      "includeTimeseries": "true",
+      "includeCurrentMeasurement": "true"
+    },
+    "fetch": "proxied",
+    "cacheSeconds": 900,
+    "maxBytes": 8388608,
+    "maxFeatures": 1000
+  },
+  "display": {
+    "color": "#4aa8ff",
+    "label": "longname",
+    "fields": [
+      "water.longname",
+      "timeseries.0.currentMeasurement.value"
+    ]
+  },
+  "licence": {
+    "name": "Datenlizenz Deutschland – Zero 2.0",
+    "url": "https://www.govdata.de/dl-de/zero-2-0"
+  },
+  "attribution": {
+    "text": "Wasserstraßen- und Schifffahrtsverwaltung des Bundes (PEGELONLINE)",
+    "url": "https://www.pegelonline.wsv.de/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-22"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "nasa-land-temperature",
+  "kind": "tiles",
+  "family": "environment",
+  "title": "Land surface temperature (NASA MODIS)",
+  "provider": "NASA GIBS",
+  "description": "Daytime ground temperature from the Terra satellite. Clouds leave gaps.",
+  "icon": "☼",
+  "maintainer": "github:ElSalvatore-sys",
+  "coverage": {
+    "global": true
+  },
+  "source": {
+    "format": "xyz",
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_Land_Surface_Temp_Day/default/default/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png",
+    "fetch": "browser-direct",
+    "cacheSeconds": 3600,
+    "minZoom": 0,
+    "maxZoom": 7
+  },
+  "display": {
+    "opacity": 0.8
+  },
+  "licence": {
+    "name": "NASA data: U.S. public domain; no endorsement implied",
+    "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies"
+  },
+  "attribution": {
+    "text": "NASA EOSDIS GIBS — MODIS Terra Land Surface Temp Day",
+    "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/eosdis-gibs"
+  },
+  "status": "community",
+  "reviewed": "2026-12-22"
+}
